@@ -1,0 +1,45 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: cmake -S . -B build -A x64
+      - run: cmake --build build --config Release --parallel
+      - run: ctest --test-dir build -C Release --output-on-failure
+      - name: Open the window, look at the sockets, close it
+        shell: pwsh
+        run: |
+          build\Release\usb-list.exe
+          if ($LASTEXITCODE -gt 1) { throw 'usb-list failed' }
+          foreach ($options in '--demo', '--nothing') {
+            $p = Start-Process build\Release\usb-bottleneck.exe $options -PassThru
+            $p.WaitForInputIdle(10000) | Out-Null
+            Start-Sleep 3
+            if ($p.HasExited) { throw "It ended by itself with $($p.ExitCode)" }
+            $p.CloseMainWindow() | Out-Null
+            if (!$p.WaitForExit(5000) -or $p.ExitCode) { throw 'It did not close properly' }
+          }
+          exit 0
+      - name: Pack
+        shell: pwsh
+        run: Compress-Archive build\Release\usb-bottleneck.exe, build\Release\usb-list.exe, LICENSE usb-bottleneck.zip
+      - uses: actions/upload-artifact@v5
+        with:
+          name: usb-bottleneck
+          path: |
+            usb-bottleneck.zip
+            build\*.png
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: gh release create ${{ github.ref_name }} usb-bottleneck.zip --title ${{ github.ref_name }} --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
