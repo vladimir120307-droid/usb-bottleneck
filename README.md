@@ -9,7 +9,7 @@ A fast drive in the wrong socket, or on a cable that lacks the USB 3 wires, work
 
 *A made-up computer, this is what `usb-bottleneck --demo` shows.*
 
-**[Download the latest release](https://github.com/vladimir120307-droid/usb-bottleneck/releases/latest)**, unpack it and start `usb-bottleneck.exe`. It's a single 310 KB file for Windows 10 and 11. There's nothing to install and it doesn't need an administrator. Windows asks once whether you trust it, because the exe isn't code-signed.
+**[Download the latest release](https://github.com/vladimir120307-droid/usb-bottleneck/releases/latest)**, unpack it and start `usb-bottleneck.exe`. It's a single file of about 300 KB for Windows 10 and 11. There's nothing to install and it doesn't need an administrator. Windows asks once whether you trust it, because the exe isn't code-signed.
 
 ## What it does
 
